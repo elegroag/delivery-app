@@ -57,6 +57,20 @@ const ensureTablesExist = async (db: SQLiteDBConnection): Promise<void> => {
       FOREIGN KEY (order_id) REFERENCES orders (id)
     );
   `);
+
+  // Insertar una orden de prueba si la tabla está vacía
+  try {
+    const res = await db.query('SELECT COUNT(*) as count FROM orders');
+    const count = Number((res.values?.[0] as any)?.count ?? 0);
+    if (count === 0) {
+      await db.run(
+        'INSERT INTO orders (order_number, client_name, address, products, status) VALUES (?, ?, ?, ?, ?)',
+        ['ORD-0001', 'Juan Pérez', 'Calle Falsa 123', 'Pizza, Ensalada', 'pending']
+      );
+    }
+  } catch (e) {
+    console.warn('No se pudo insertar la orden de prueba:', e);
+  }
 };
 
 export const closeDatabaseConnection = async (db: SQLiteDBConnection): Promise<void> => {

@@ -1,14 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { IonApp, IonRouterOutlet, setupIonicReact } from '@ionic/react';
-import { IonReactRouter } from '@ionic/react-router';
-import { Navigate, Route } from 'react-router-dom';
+import React, { useEffect, useState, lazy, Suspense } from 'react';
+import { IonApp, setupIonicReact } from '@ionic/react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { blue, green } from '@mui/material/colors';
 
-import OrdersPage from './pages/OrdersPage';
-import DeliveryPage from './pages/DeliveryPage';
-import HistoryPage from './pages/HistoryPage';
+const OrdersPage = lazy(() => import('./pages/OrdersPage'));
+const DeliveryPage = lazy(() => import('./pages/DeliveryPage'));
+const HistoryPage = lazy(() => import('./pages/HistoryPage'));
 import { initializeSQLite } from './services/database/SQLiteService';
 
 import '@capacitor/core';
@@ -41,17 +40,16 @@ const App: React.FC = () => {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <IonApp>
-        <IonReactRouter>
-          <IonRouterOutlet>
-            <Route path="/orders" element={<OrdersPage />} />
-            <Route path="/delivery/:orderId" element={<DeliveryPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route
-              path="*"
-              element={<Navigate to="/orders" replace />}
-            />
-          </IonRouterOutlet>
-        </IonReactRouter>
+        <BrowserRouter>
+          <Suspense fallback={<div>Cargando...</div>}>
+            <Routes>
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/delivery/:orderId" element={<DeliveryPage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="*" element={<Navigate to="/orders" replace />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
       </IonApp>
     </ThemeProvider>
   );
