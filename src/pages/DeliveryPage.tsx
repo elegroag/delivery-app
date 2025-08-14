@@ -5,6 +5,7 @@ import { ArrowBack, CheckCircle } from '@mui/icons-material';
 import { useOrders } from '../hooks/useOrders';
 import DeliveryPhotoCapture from '../components/deliveries/DeliveryPhotoCapture';
 import ErrorMessage from '../components/common/ErrorMessage';
+import { useDatabase } from '../hooks/useDatabase';
 
 const DeliveryPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -15,6 +16,7 @@ const DeliveryPage: React.FC = () => {
   
   const { orders, updateOrderStatus } = useOrders();
   const order = orders.find(o => o.id === Number(orderId));
+  const { db } = useDatabase();
 
   const handlePhotoTaken = (path: string) => {
     setPhotoPath(path);
@@ -26,6 +28,13 @@ const DeliveryPage: React.FC = () => {
     setIsSubmitting(true);
     try {
       const success = await updateOrderStatus(Number(orderId), 'delivered');
+      if (success && db) {
+        await db.open();
+        await db.run(
+          'INSERT INTO deliveries (order_id, delivery_date, photo_path, notes) VALUES (?, ?, ?, ?)',
+          [Number(orderId), new Date().toISOString(), photoPath, notes]
+        );
+      }
       if (success) {
         navigate('/orders');
       }

@@ -11,7 +11,7 @@ import {
   LinearProgress
 } from '@mui/material';
 import { CheckCircle } from '@mui/icons-material';
-import { getDatabaseConnection } from '../services/database/SQLiteService';
+import { useDatabase } from '../hooks/useDatabase';
 
 interface Delivery {
   id: number;
@@ -26,22 +26,20 @@ interface Delivery {
 const HistoryPage: React.FC = () => {
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [loading, setLoading] = useState(true);
+  const { db } = useDatabase();
 
   useEffect(() => {
     const fetchDeliveries = async () => {
+      if (!db) return;
       try {
-        const db = await getDatabaseConnection();
         await db.open();
-        
         const result = await db.query(`
           SELECT d.*, o.order_number, o.client_name 
           FROM deliveries d
           JOIN orders o ON d.order_id = o.id
           ORDER BY d.delivery_date DESC
         `);
-        
         setDeliveries(result.values || []);
-        await db.close();
       } catch (error) {
         console.error('Error fetching deliveries:', error);
       } finally {
@@ -50,7 +48,7 @@ const HistoryPage: React.FC = () => {
     };
 
     fetchDeliveries();
-  }, []);
+  }, [db]);
 
   return (
     <Box sx={{ p: 2 }}>

@@ -1,32 +1,6 @@
-import { useState, useEffect } from 'react';
-import { SQLiteDBConnection } from '@capacitor-community/sqlite';
-import { getDatabaseConnection } from '../services/database/SQLiteService';
+import { useDatabaseContext } from '../services/database/DatabaseContext';
+import type { DatabaseAdapter } from '../services/database/types';
 
-export const useDatabase = () => {
-    const [db, setDb] = useState<SQLiteDBConnection | null>(null);
-    const [error, setError] = useState<Error | null>(null);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        const initDB = async () => {
-            try {
-                const connection = await getDatabaseConnection();
-                setDb(connection);
-            } catch (err) {
-                setError(err as Error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        initDB();
-
-        return () => {
-            if (db) {
-                db.close();
-            }
-        };
-    }, []);
-
-    return { db, loading, error };
+export const useDatabase = (): { db: DatabaseAdapter | null; loading: boolean; error: Error | null } => {
+    return useDatabaseContext();
 };
